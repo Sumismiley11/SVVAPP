@@ -1,3 +1,6 @@
+import os
+import sys
+sys.path.append(os.path.dirname(__file__))
 from flask import Flask, render_template, request, redirect, session, flash
 from models.db_setup import db, User, Assignment, Submission, Course, Enrollment
 import os
@@ -23,7 +26,7 @@ LOCKOUT_MINUTES = 15
 db.init_app(app)
 
 if not os.path.exists(UPLOAD_FOLDER):
-    os.makedirs(UPLOAD_FOLDER)
+    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 with app.app_context():
     db.create_all()
