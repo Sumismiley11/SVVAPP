@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard — SVV{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Student Dashboard</h1>
+  <p>View your assignments and track your submissions below.</p>
+</div>
+
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-label">Assignments</div>
+    <div class="stat-value accent">{{ assignments|length }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Submitted</div>
+    <div class="stat-value success">{{ submissions|length }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Graded</div>
+    <div class="stat-value warning">{{ submissions|selectattr('marks', 'ne', none)|list|length }}</div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<h2 style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:1rem;color:var(--text)">
+  My Enrolled Courses
+</h2>
+{% if my_courses %}
+    <div class="stats-row" style="margin-bottom: 2rem;">
+    {% for c in my_courses %}
+        <div class="card" style="margin-bottom:0;">
+            <h3>{{ c.name }}</h3>
+            <p style="margin:0; font-size: 0.85rem;" class="text-muted">
+                <strong>Teacher:</strong> {{ c.teacher.name if c.teacher else 'Unassigned' }}<br>
+                {{ c.periods_per_week }} Periods/Week
+            </p>
+        </div>
+    {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state" style="padding: 1rem;">
+        <p>You are not enrolled in any courses yet. Waiting for admin assignment.</p>
+    </div>
+{% endif %}
+
+<hr class="divider">
+
+<h2 style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:1rem;color:var(--text)">
+  Open Assignments
+</h2>
+
+{% if assignments %}
+  {% for a in assignments %}
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3>{{ a.title }}</h3>
+        <p>{{ a.description or 'No description provided.' }}</p>
+      </div>
+      {% if a.id in submitted_ids %}
+        <span class="badge badge-green">Submitted</span>
+      {% else %}
+        <span class="badge badge-yellow">Pending</span>
+      {% endif %}
+    </div>
+
+    {% if a.id not in submitted_ids %}
+    <form method="POST" action="/submit/{{ a.id }}" enctype="multipart/form-data">
+      <div class="flex-row">
+        <input type="file" name="file" style="flex:1;padding:0.45rem 0.7rem;font-size:0.85rem;" required>
+        <button type="submit" class="btn btn-primary btn-sm">Upload</button>
+      </div>
+    </form>
+    {% else %}
+    <p class="text-muted" style="margin:0">You have already submitted this assignment.</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="empty-state">
+    <p>No assignments have been posted yet.</p>
+  </div>
+{% endif %}
+
+<hr class="divider">
+
+<h2 style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:1rem;color:var(--text)">
+  Your Submissions
+</h2>
+
+{% if submissions %}
+  {% for s in submissions %}
+  <div class="sub-row">
+    <div class="sub-file">
+      <strong>Assignment #{{ s.assignment_id }}</strong>
+      {{ s.file_path }}
+    </div>
+    <div>
+      {% if s.marks is not none %}
+        <span class="badge badge-green">{{ s.marks }} / 100</span>
+      {% else %}
+        <span class="badge badge-yellow">Awaiting grade</span>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <p class="text-muted">You haven't submitted anything yet.</p>
+{% endif %}
+
+{% endblock %}

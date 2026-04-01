@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Teacher Dashboard — SVV{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Teacher Dashboard</h1>
+  <p>Manage assignments and review student submissions.</p>
+</div>
+
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-label">Assignments</div>
+    <div class="stat-value accent">{{ assignments|length }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Submissions</div>
+    <div class="stat-value success">{{ total_subs }}</div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<h2 style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:1rem;color:var(--text)">
+  My Assigned Courses
+</h2>
+{% if my_courses %}
+    <div class="stats-row" style="margin-bottom: 2rem;">
+    {% for c in my_courses %}
+        <div class="card" style="margin-bottom:0;">
+            <h3>{{ c.name }}</h3>
+            <p style="margin:0; font-size: 0.85rem;" class="text-muted">
+                {{ c.course_enrollments|length }} Students Enrolled<br>
+                {{ c.periods_per_week }} Periods/Week
+            </p>
+        </div>
+    {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state" style="padding: 1rem;">
+        <p>You have not been assigned to teach any courses yet. Waiting for admin assignment.</p>
+    </div>
+{% endif %}
+
+<hr class="divider">
+
+<div class="card" style="border-color:rgba(56,189,248,0.2);">
+  <h3 style="margin-bottom:1rem;">New Assignment</h3>
+  <form method="POST" action="/create_assignment">
+    <div class="form-group">
+      <label class="form-label" for="title">Title</label>
+      <input id="title" name="title" type="text" placeholder="e.g. Lab Report 1" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="description">Description</label>
+      <textarea id="description" name="description" placeholder="Describe the assignment requirements…"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Create Assignment</button>
+  </form>
+</div>
+
+<hr class="divider">
+
+<h2 style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:1rem;color:var(--text)">
+  All Assignments
+</h2>
+
+{% if assignments %}
+  {% for a in assignments %}
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3>{{ a.title }}</h3>
+        <p>{{ a.description or 'No description.' }}</p>
+      </div>
+      <span class="badge badge-blue">
+        {{ a.submissions|length }} submission{{ 's' if a.submissions|length != 1 }}
+      </span>
+    </div>
+    <div class="flex-row">
+      <a href="/submissions/{{ a.id }}" class="btn btn-secondary btn-sm">View Submissions</a>
+      <form method="POST" action="/delete_assignment/{{ a.id }}" onsubmit="return confirm('Delete this assignment and all its submissions?')">
+        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="empty-state">
+    <p>No assignments yet. Create your first one above.</p>
+  </div>
+{% endif %}
+
+{% endblock %}

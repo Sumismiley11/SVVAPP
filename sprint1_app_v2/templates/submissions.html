@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Submissions — {{ assignment.title }}{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <a href="/teacher" class="btn btn-secondary btn-sm" style="margin-bottom:1rem;display:inline-flex;">
+    <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    Back
+  </a>
+  <h1>{{ assignment.title }}</h1>
+  <p>{{ submissions|length }} submission{{ 's' if submissions|length != 1 }} received</p>
+</div>
+
+{% if submissions %}
+  {% for s in submissions %}
+  <div class="sub-row" style="grid-template-columns: 1fr auto auto auto;">
+    <div class="sub-file">
+      <strong>Student #{{ s.student_id }} — {{ s.student.username if s.student else 'Unknown' }}</strong>
+      {{ s.file_path }}
+    </div>
+
+    <div>
+      {% if s.marks is not none %}
+        <span class="badge badge-green">{{ s.marks }} / 100</span>
+      {% else %}
+        <span class="badge badge-yellow">Ungraded</span>
+      {% endif %}
+    </div>
+
+    <form method="POST" action="/grade/{{ s.id }}" class="grade-form">
+      <input type="number" name="marks" min="0" max="100"
+             placeholder="{{ s.marks if s.marks is not none else '0–100' }}"
+             value="{{ s.marks if s.marks is not none else '' }}">
+      <button type="submit" class="btn btn-primary btn-sm">Save</button>
+    </form>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="empty-state">
+    <svg width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
+    <p>No submissions yet for this assignment.</p>
+  </div>
+{% endif %}
+
+{% endblock %}

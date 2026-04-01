@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Profile Management{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Profile Management</h1>
+  <p>Manage your personal information and preferences.</p>
+</div>
+
+<div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Wallet Balance</div>
+      <div class="stat-value success">₹{{ "%.2f"|format(user.wallet_balance) }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">KYC Status</div>
+        {% if user.kyc_status == 'Verified' %}
+            <div class="stat-value success" style="font-size: 1.2rem;">Verified</div>
+        {% elif user.kyc_status == 'In Process' %}
+            <div class="stat-value warning" style="font-size: 1.2rem;">In Process</div>
+        {% else %}
+            <div class="stat-value accent" style="font-size: 1.2rem;">Unverified</div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <form method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+            <label class="form-label">Name</label>
+            <input type="text" name="name" value="{{ user.name or '' }}">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Address</label>
+            <input type="text" name="address" value="{{ user.address or '' }}">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Date of Birth</label>
+            <input type="date" name="dob" value="{{ user.dob or '' }}">
+        </div>
+        
+        <div class="form-group" style="background: var(--surface2); padding: 1rem; border-radius: var(--radius-sm);">
+            <label class="form-label" style="color: var(--warning);">ID/Address Proof (Required for Name/Address/DoB Changes)</label>
+            <input type="file" name="id_proof">
+        </div>
+
+        <div class="form-group mt-2">
+            <label class="form-label">Preferences</label>
+            <textarea name="preferences">{{ user.preferences or '' }}</textarea>
+        </div>
+
+        <hr class="divider">
+
+        <div class="form-group">
+            <label class="form-label">Current Password (Required to save changes)</label>
+            <input type="password" name="current_password" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+    </form>
+</div>
+{% endblock %}
